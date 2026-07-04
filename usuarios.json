@@ -1,0 +1,29 @@
+{
+    "usuarios": [
+        {
+            "usuario": "admin",
+            "password": "admin",
+            "rol": "admin"
+        },
+        {
+            "usuario": "dr peralta",
+            "password": "peralta",
+            "rol": "medico"
+        },
+        {
+            "usuario": "dra gomez",
+            "password": "gomez123",
+            "rol": "medico"
+        },
+        {
+            "usuario": "dr fernandez",
+            "password": "fernandez123",
+            "rol": "medico"
+        },
+        {
+            "usuario": "juan",
+            "password": "341971",
+            "rol": "medico"
+        }
+    ]
+}
