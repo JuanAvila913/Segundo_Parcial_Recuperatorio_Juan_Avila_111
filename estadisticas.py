@@ -10,25 +10,25 @@ def es_caso_critico_pediatrico(paciente, cond):
     return paciente["edad"] <= 12 and (cond["fiebre"] or cond["estado_critico"])
 
 def _actualizar_maximo(metrica, paciente, estadisticas):
-    m = estadisticas["maximos"][metrica]
+    registro = estadisticas["maximos"][metrica]
     valor_nuevo = paciente[metrica]
-    if valor_nuevo > m["valor"]:
-        m["valor"] = valor_nuevo
-        m["nombre"] = paciente["nombre"] + " " + paciente["apellido"]
-        m["genero"] = paciente["genero"]
-        m["edad"] = paciente["edad"]
-        m["ingreso"] = paciente["ingreso"]
+    if valor_nuevo > registro["valor"]:
+        registro["valor"] = valor_nuevo
+        registro["nombre"] = paciente["nombre"] + " " + paciente["apellido"]
+        registro["genero"] = paciente["genero"]
+        registro["edad"] = paciente["edad"]
+        registro["ingreso"] = paciente["ingreso"]
 
 
 def _actualizar_minimo(metrica, paciente, estadisticas):
-    m = estadisticas["minimos"][metrica]
+    registro = estadisticas["minimos"][metrica]
     valor_nuevo = paciente[metrica]
-    if estadisticas["pacientes"] == 0 or valor_nuevo < m["valor"]:
-        m["valor"] = valor_nuevo
-        m["nombre"] = paciente["nombre"] + " " + paciente["apellido"]
-        m["genero"] = paciente["genero"]
-        m["edad"] = paciente["edad"]
-        m["ingreso"] = paciente["ingreso"]
+    if estadisticas["pacientes"] == 0 or valor_nuevo < registro["valor"]:
+        registro["valor"] = valor_nuevo
+        registro["nombre"] = paciente["nombre"] + " " + paciente["apellido"]
+        registro["genero"] = paciente["genero"]
+        registro["edad"] = paciente["edad"]
+        registro["ingreso"] = paciente["ingreso"]
 
 
 def calculos_totales(paciente, estadisticas):

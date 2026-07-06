@@ -38,9 +38,9 @@ def condiciones(paciente):
     }
 
 
-def cumple_condiciones_booleanas(c, condiciones_regla):
+def cumple_condiciones_booleanas(cond, condiciones_regla):
     for clave, valor_esperado in condiciones_regla.items():
-        if c.get(clave) != valor_esperado:
+        if cond.get(clave) != valor_esperado:
             return False
     return True
 
@@ -51,10 +51,10 @@ def cumple_rangos_numericos(paciente, limites_regla):
             return False
     return True
 
-def evaluar_booleanas_puras(c, reglas_booleanas):
+def evaluar_booleanas_puras(cond, reglas_booleanas):
     alertas = []
     for regla in reglas_booleanas:
-        if cumple_condiciones_booleanas(c, regla["condiciones"]):
+        if cumple_condiciones_booleanas(cond, regla["condiciones"]):
             alertas.append(regla["mensaje"])
     return alertas
 
@@ -70,13 +70,13 @@ def evaluar_rangos_numericos(paciente, reglas_rangos):
             alertas.append(regla["mensaje"])
     return alertas
 
-def evaluar_mixtas(paciente, c, reglas_mixtas):
+def evaluar_mixtas(paciente, cond, reglas_mixtas):
     alertas = []
     for regla in reglas_mixtas:
         se_cumple = True
 
         if "condiciones_c" in regla and regla["condiciones_c"]:
-            if not cumple_condiciones_booleanas(c, regla["condiciones_c"]):
+            if not cumple_condiciones_booleanas(cond, regla["condiciones_c"]):
                 se_cumple = False
 
         if se_cumple and "limites_p" in regla and regla["limites_p"]:
@@ -96,29 +96,21 @@ def evaluar_mixtas(paciente, c, reglas_mixtas):
     return alertas
 
 evaluadores = [
-            ("booleanas_puras", evaluar_booleanas_puras),
-            ("rangos_numericos", evaluar_rangos_numericos),
-            ("mixtas", evaluar_mixtas),
-        ]
+    ("booleanas_puras", evaluar_booleanas_puras),
+    ("rangos_numericos", evaluar_rangos_numericos),
+    ("mixtas", evaluar_mixtas),
+]
 
-def evaluar_reglas_clasificadas(paciente, c, lista_reglas, evaluadores):
-    """
-    Coordina el flujo llamando a cada función especialista
-    y unifica todas las alertas que dieron True.
-    """
+def evaluar_reglas_clasificadas(paciente, cond, lista_reglas, evaluadores):
     alertas_totales = []
     for clave, evaluador in evaluadores:
-        
-        
         if clave in lista_reglas and lista_reglas[clave]:
-            
-            
             if clave == "booleanas_puras":
-                alertas_totales += evaluador(c, lista_reglas[clave])
+                alertas_totales += evaluador(cond, lista_reglas[clave])
             elif clave == "rangos_numericos":
                 alertas_totales += evaluador(paciente, lista_reglas[clave])
-            else:  
-                alertas_totales += evaluador(paciente, c, lista_reglas[clave])
+            else:
+                alertas_totales += evaluador(paciente, cond, lista_reglas[clave])
 
     return alertas_totales
 
@@ -129,9 +121,9 @@ def recomendaciones(paciente, lista_reglas, ancho=36):
     print(f"│  {'Recomendaciones':<34}│")
     print(f"└{'─' * ancho}┘")
 
-    c = condiciones(paciente)
-    recomendación = evaluar_reglas_clasificadas(paciente, c, lista_reglas, evaluadores)
-    for mensaje in recomendación:
+    cond = condiciones(paciente)
+    alertas = evaluar_reglas_clasificadas(paciente, cond, lista_reglas, evaluadores)
+    for mensaje in alertas:
         print(mensaje)
 
-    return c
+    return cond

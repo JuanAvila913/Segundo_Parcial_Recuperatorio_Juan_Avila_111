@@ -4,67 +4,67 @@ from interfaz import mostrar_opciones
 from estadisticas import recalcular_estadisticas
 from persistencia import guardar_datos
 from interfaz import mostrar_opciones, respiracion_texto, imprimir_tabla_pacientes
-from clinica import condiciones
+from clinica import condiciones, evaluar_reglas_clasificadas, evaluadores
+from reglas import Reglas
 import os
 
-def datos_paciente(idpacientes, pacientes, usuario_logueado):
 
-
-    ingreso = input(Fore.GREEN + "|>Hora de ingreso 24HS: " + Style.RESET_ALL)
-    nombre = input(Fore.GREEN + "|>Nombre del paciente: " + Style.RESET_ALL)
-    apellido = input(Fore.GREEN + "|>Apellido: " + Style.RESET_ALL)
-
+def pedir_edad():
     while True:
         edad_str = input(Fore.GREEN + "|>Edad: " + Style.RESET_ALL)
-        if es_entero(edad_str):
-            edad = int(edad_str)
-            if edad > 0:
-                break
+        if es_entero(edad_str) and int(edad_str) > 0:
+            return int(edad_str)
         print(f"{Back.RED} |⚠ -Ingrese una edad válida {Style.RESET_ALL}")
 
-    genero = normalizar_texto(input(Fore.GREEN + "|-Género: (Femenino/Masculino/Otro): " + Style.RESET_ALL))
-    sangre = normalizar_sangre(input(Fore.GREEN + "|-Tipo de Sangre: [A,B,AB,O][+ -]: " + Style.RESET_ALL))
 
+def pedir_kilos():
     while True:
         kilos_str = input(Fore.GREEN + "|-Ingrese su peso: " + Style.RESET_ALL)
         if es_decimal(kilos_str) and float(kilos_str) > 0:
-            kilos = float(kilos_str)
-            break
+            return float(kilos_str)
         print(f"{Back.RED} |⚠ -¡Ingrese un peso válido! {Style.RESET_ALL}")
 
+
+def pedir_temperatura():
     while True:
         temperatura_str = input(Fore.YELLOW + "|Temperatura: " + Style.RESET_ALL)
         if es_decimal(temperatura_str) and 30 <= float(temperatura_str) <= 42:
-            temperatura = float(temperatura_str)
-            break
+            return float(temperatura_str)
         print(f"{Back.RED} |⚠ -Temperatura inválida (debe estar entre 30 y 42 °C) {Style.RESET_ALL}")
 
+
+def pedir_frecuencia():
     while True:
         frecuencia_str = input(Fore.YELLOW + "|Frecuencia cardíaca: " + Style.RESET_ALL)
         if es_decimal(frecuencia_str) and 30 <= float(frecuencia_str) <= 250:
-            frecuencia_cardiaca = float(frecuencia_str)
-            break
+            return float(frecuencia_str)
         print(f"{Back.RED} |⚠ -Frecuencia cardíaca inválida (debe estar entre 30 y 250 lpm) {Style.RESET_ALL}")
 
+
+def pedir_presion():
     while True:
         presion_str = input(Fore.YELLOW + "|Presión arterial: " + Style.RESET_ALL)
         if es_decimal(presion_str) and 40 <= float(presion_str) <= 300:
-            presion = float(presion_str)
-            break
+            return float(presion_str)
         print(f"{Back.RED} |⚠ -Presión arterial inválida (debe estar entre 40 y 300 mmHg) {Style.RESET_ALL}")
 
+
+def pedir_dolor():
     while True:
         dolor_str = input(Fore.YELLOW + "|Escala de dolor (0-10): " + Style.RESET_ALL)
         if es_entero(dolor_str) and 0 <= int(dolor_str) <= 10:
-            dolor = int(dolor_str)
-            break
+            return int(dolor_str)
         print(f"{Back.RED} |⚠ -Ingrese un valor válido {Style.RESET_ALL}")
 
+
+def pedir_tos():
     while True:
         tos = normalizar_texto(input(Fore.YELLOW + "|-¿Presenta tos? (sí/no): " + Style.RESET_ALL))
         if tos in ["s", "si", "sí", "n", "no"]:
-            break
+            return tos
 
+
+def pedir_respiracion():
     while True:
         respiracion_str = input(Fore.YELLOW + """|-Respiración:
 |   1. Normal
@@ -73,19 +73,41 @@ def datos_paciente(idpacientes, pacientes, usuario_logueado):
 |   4. Dolor
 |--> """ + Style.RESET_ALL)
         if es_entero(respiracion_str) and 1 <= int(respiracion_str) <= 4:
-            respiracion = int(respiracion_str)
-            break
+            return int(respiracion_str)
         print(f"{Back.RED} |⚠ -Ingrese un valor entre 1 y 4 {Style.RESET_ALL}")
 
+
+def pedir_vomitos():
     while True:
         vomitos = normalizar_texto(input(Fore.YELLOW + "|-Vómitos: (sí/no): " + Style.RESET_ALL))
         if vomitos in ["s", "si", "sí", "n", "no"]:
-            break
+            return vomitos
 
+
+def pedir_medicamentos():
     while True:
         medicamentos = normalizar_texto(input(Fore.YELLOW + "|-Toma medicación? (sí/no): " + Style.RESET_ALL))
         if medicamentos in ["s", "si", "sí", "n", "no"]:
-            break
+            return medicamentos
+
+
+def datos_paciente(idpacientes, pacientes, usuario_logueado):
+
+    ingreso = input(Fore.GREEN + "|>Hora de ingreso 24HS: " + Style.RESET_ALL)
+    nombre = input(Fore.GREEN + "|>Nombre del paciente: " + Style.RESET_ALL)
+    apellido = input(Fore.GREEN + "|>Apellido: " + Style.RESET_ALL)
+    edad = pedir_edad()
+    genero = normalizar_texto(input(Fore.GREEN + "|-Género: (Femenino/Masculino/Otro): " + Style.RESET_ALL))
+    sangre = normalizar_sangre(input(Fore.GREEN + "|-Tipo de Sangre: [A,B,AB,O][+ -]: " + Style.RESET_ALL))
+    kilos = pedir_kilos()
+    temperatura = pedir_temperatura()
+    frecuencia_cardiaca = pedir_frecuencia()
+    presion = pedir_presion()
+    dolor = pedir_dolor()
+    tos = pedir_tos()
+    respiracion = pedir_respiracion()
+    vomitos = pedir_vomitos()
+    medicamentos = pedir_medicamentos()
 
     id_paciente = generar_id(idpacientes)
     idpacientes.append(id_paciente)
@@ -252,12 +274,7 @@ def modificar_paciente(paciente):
             paciente["apellido"] = input(Fore.GREEN + "|>Nuevo apellido: " + Style.RESET_ALL)
 
         elif opcion == 3:
-            while True:
-                edad_str = input(Fore.GREEN + "|>Nueva edad: " + Style.RESET_ALL)
-                if es_entero(edad_str) and int(edad_str) > 0:
-                    paciente["edad"] = int(edad_str)
-                    break
-                print(f"{Back.RED} |⚠ -Ingrese una edad válida {Style.RESET_ALL}")
+            paciente["edad"] = pedir_edad()
 
         elif opcion == 4:
             paciente["genero"] = normalizar_texto(input(Fore.GREEN + "|>Nuevo género: " + Style.RESET_ALL))
@@ -266,86 +283,37 @@ def modificar_paciente(paciente):
             paciente["sangre"] = normalizar_sangre(input(Fore.GREEN + "|>Nuevo tipo de sangre: " + Style.RESET_ALL))
 
         elif opcion == 6:
-            while True:
-                kilos_str = input(Fore.GREEN + "|>Nuevo peso: " + Style.RESET_ALL)
-                if es_decimal(kilos_str) and float(kilos_str) > 0:
-                    paciente["kilos"] = float(kilos_str)
-                    break
-                print(f"{Back.RED} |⚠ -Ingrese un peso válido {Style.RESET_ALL}")
+            paciente["kilos"] = pedir_kilos()
 
         elif opcion == 7:
-            while True:
-                temperatura_str = input(Fore.YELLOW + "|>Nueva temperatura: " + Style.RESET_ALL)
-                if es_decimal(temperatura_str) and 30 <= float(temperatura_str) <= 42:
-                    paciente["temperatura"] = float(temperatura_str)
-                    break
-                print(f"{Back.RED} |⚠ -Temperatura inválida (debe estar entre 30 y 42 °C) {Style.RESET_ALL}")
+            paciente["temperatura"] = pedir_temperatura()
 
         elif opcion == 8:
-            while True:
-                frecuencia_str = input(Fore.YELLOW + "|>Nueva frecuencia cardíaca: " + Style.RESET_ALL)
-                if es_decimal(frecuencia_str) and 30 <= float(frecuencia_str) <= 250:
-                    paciente["frecuencia_cardiaca"] = float(frecuencia_str)
-                    break
-                print(f"{Back.RED} |⚠ -Frecuencia cardíaca inválida (debe estar entre 30 y 250 lpm) {Style.RESET_ALL}")
+            paciente["frecuencia_cardiaca"] = pedir_frecuencia()
 
         elif opcion == 9:
-            while True:
-                presion_str = input(Fore.YELLOW + "|>Nueva presión arterial: " + Style.RESET_ALL)
-                if es_decimal(presion_str) and 40 <= float(presion_str) <= 300:
-                    paciente["presion"] = float(presion_str)
-                    break
-                print(f"{Back.RED} |⚠ -Presión arterial inválida (debe estar entre 40 y 300 mmHg) {Style.RESET_ALL}")
+            paciente["presion"] = pedir_presion()
 
         elif opcion == 10:
-            while True:
-                dolor_str = input(Fore.YELLOW + "|>Nueva escala de dolor (0-10): " + Style.RESET_ALL)
-                if es_entero(dolor_str) and 0 <= int(dolor_str) <= 10:
-                    paciente["dolor"] = int(dolor_str)
-                    break
-                print(f"{Back.RED} |⚠ -Ingrese un valor válido {Style.RESET_ALL}")
+            paciente["dolor"] = pedir_dolor()
 
         elif opcion == 11:
-            while True:
-                tos = normalizar_texto(input(Fore.YELLOW + "|>¿Presenta tos? (sí/no): " + Style.RESET_ALL))
-                if tos in ["s", "si", "sí", "n", "no"]:
-                    paciente["tos"] = tos
-                    break
+            paciente["tos"] = pedir_tos()
 
         elif opcion == 12:
-            while True:
-                respiracion_str = input(Fore.YELLOW + """|-Respiración:
-|   1. Normal
-|   2. Agitada
-|   3. Irregular
-|   4. Dolor
-|--> """ + Style.RESET_ALL)
-                if es_entero(respiracion_str) and 1 <= int(respiracion_str) <= 4:
-                    paciente["respiracion"] = int(respiracion_str)
-                    break
-                print(f"{Back.RED} |⚠ -Ingrese un valor entre 1 y 4 {Style.RESET_ALL}")
+            paciente["respiracion"] = pedir_respiracion()
 
         elif opcion == 13:
-            while True:
-                vomitos = normalizar_texto(input(Fore.YELLOW + "|>Vómitos: (sí/no): " + Style.RESET_ALL))
-                if vomitos in ["s", "si", "sí", "n", "no"]:
-                    paciente["vomitos"] = vomitos
-                    break
+            paciente["vomitos"] = pedir_vomitos()
 
         elif opcion == 14:
-            while True:
-                medicamentos = normalizar_texto(input(Fore.YELLOW + "|>Toma medicación? (sí/no): " + Style.RESET_ALL))
-                if medicamentos in ["s", "si", "sí", "n", "no"]:
-                    paciente["medicamentos"] = medicamentos
-                    break
+            paciente["medicamentos"] = pedir_medicamentos()
 
         print(f"{Fore.GREEN}✓ Campo actualizado correctamente.{Style.RESET_ALL}")
 
     return paciente
 
 def generar_ficha_archivo(paciente):
-
-    cond = condiciones(paciente)
 
     lineas = []
     lineas.append("MEDICPY")
@@ -373,8 +341,13 @@ def generar_ficha_archivo(paciente):
     lineas.append("")
     lineas.append("Recomendaciones:")
 
+    cond = condiciones(paciente)
+    mensajes = evaluar_reglas_clasificadas(paciente, cond, Reglas, evaluadores)
+
     hay_recomendaciones = False
-   
+    for msg in mensajes:
+        lineas.append(f"- {msg}")
+        hay_recomendaciones = True
 
     if not hay_recomendaciones:
         lineas.append("- Sin recomendaciones particulares.")
@@ -386,9 +359,7 @@ def generar_ficha_archivo(paciente):
 
     nombre_archivo = f"ficha_{paciente['id']}.txt"
 
-    escritorio = os.path.join(os.path.expanduser("~"), "OneDrive", "Escritorio")
-
-    ruta_completa = os.path.join(escritorio, nombre_archivo)
+    ruta_completa = nombre_archivo
 
     with open(ruta_completa, "w", encoding="utf-8") as archivo:
         for linea in lineas:

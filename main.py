@@ -54,7 +54,6 @@ while usuario_logueado is None:
 
 
 
-# Entradas...
 while bandera:
 
     mostrar_menu(estadisticas, usuario_logueado)
@@ -76,10 +75,8 @@ while bandera:
 
         cond = condiciones(paciente)
 
-        # Casos críticos generales
         if es_caso_critico(cond):
             estadisticas["casos_criticos"] += 1
-        # Casos críticos pediátricos
         if es_caso_critico_pediatrico(paciente, cond):
             estadisticas["casos_criticos_pediatricos"] += 1
 
@@ -110,7 +107,6 @@ while bandera:
         opcion = int(estadisticas_str)
 
         if opcion == 1:
-            # Generos
             total = estadisticas["masculinos"] + estadisticas["femeninos"]
 
             if total == 0:
@@ -125,7 +121,6 @@ while bandera:
                 continue
 
         elif opcion == 2:
-            # Sangres
             sangre = estadisticas["sangre"]
             total = sum(sangre.values())
 

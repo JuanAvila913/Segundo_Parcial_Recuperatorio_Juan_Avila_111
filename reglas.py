@@ -1,6 +1,6 @@
 Reglas = {
-    
-    # TIPO 1: Solo chequeos de verdadero/falso sobre lo precalculado en 'c'
+
+   
     "booleanas_puras": [
         {
             "mensaje": "⚠ -Atención urgente.",
@@ -26,7 +26,7 @@ Reglas = {
             "mensaje": "⚠ -Fiebre alta con taquicardia en paciente mayor.\n Se recomienda evaluación médica urgente.",
             "condiciones": {"estado_critico": True, "riesgo_edad": True}
         },
-        # Abrimos el "OR" de dolor crítico en dos combinaciones booleanas directas
+       
         {
             "mensaje": "⚠ -Dolor crítico acompañado de signos vitales alterados.\nSe recomienda atención médica urgente.",
             "condiciones": {"dolor_extremo": True, "fiebre": True}
@@ -37,15 +37,25 @@ Reglas = {
         }
     ],
 
-    # TIPO 2: Rangos numéricos continuos basados en métricas crudas de 'p' (Estilo IMC)
     "rangos_numericos": [
         {
             "mensaje": "✔ -Temperatura normal",
             "condiciones": "temperatura", "min": 36.0, "max": 37.5
+        },
+        {
+            "mensaje": "✔ -Frecuencia cardíaca normal",
+            "condiciones": "frecuencia_cardiaca", "min": 60.0, "max": 100.0
+        },
+        {
+            "mensaje": "✔ -Presión arterial normal",
+            "condiciones": "presion", "min": 60.0, "max": 120.0
+        },
+        {
+            "mensaje": "△ -Dolor moderado, monitorear al paciente",
+            "condiciones": "dolor", "min": 4, "max": 6
         }
     ],
 
-    # TIPO 3: Mixtas (Combinan filtros de rangos numéricos o textos de 'p' con booleanos de 'c')
     "mixtas": [
         {
             "mensaje": "△ -Condiciones leves control ambulatorio.",
